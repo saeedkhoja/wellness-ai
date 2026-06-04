@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { ArrowRight, Play } from "lucide-react";
 import PhoneMockup from "./PhoneMockup";
 import { useIsMobile } from "./useMediaQuery";
+import { openUpload } from "./useFaceAnalyze";
 
 const item = { hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0 } };
 const container = { hidden: {}, show: { transition: { staggerChildren: 0.10, delayChildren: 0.1 } } };
@@ -90,19 +91,19 @@ export default function HeroSection() {
 
             {/* CTAs */}
             <motion.div variants={item} style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 40, justifyContent: isMobile ? "center" : "flex-start" }}>
-              <a href="#upload" style={{
+              <button onClick={openUpload} style={{
                 display: "inline-flex", alignItems: "center", gap: 10,
-                padding: "15px 30px", borderRadius: 9999,
+                padding: "15px 30px", borderRadius: 9999, border: "none", cursor: "pointer",
                 background: "linear-gradient(135deg,#00F5D4,#00BBFF,#7B61FF)",
                 backgroundSize: "200% 200%", animation: "gradient-shift 5s ease infinite",
-                color: "#000", fontSize: 16, fontWeight: 700, textDecoration: "none",
+                color: "#000", fontSize: 16, fontWeight: 700,
                 boxShadow: "0 0 36px rgba(0,245,212,0.28)", transition: "transform 0.2s, box-shadow 0.2s",
               }}
                 onMouseEnter={e => { const el = e.currentTarget as HTMLElement; el.style.transform = "scale(1.04) translateY(-2px)"; el.style.boxShadow = "0 0 56px rgba(0,245,212,0.5)"; }}
                 onMouseLeave={e => { const el = e.currentTarget as HTMLElement; el.style.transform = "scale(1) translateY(0)"; el.style.boxShadow = "0 0 36px rgba(0,245,212,0.28)"; }}
               >
                 Analyze My Face <ArrowRight size={18} strokeWidth={2.5} />
-              </a>
+              </button>
               <a href="#how-it-works" style={{
                 display: "inline-flex", alignItems: "center", gap: 10,
                 padding: "15px 26px", borderRadius: 9999,

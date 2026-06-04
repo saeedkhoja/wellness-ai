@@ -2,7 +2,7 @@
 import { motion } from "framer-motion";
 import { useState, useEffect } from "react";
 import { CheckCircle2, ScanFace } from "lucide-react";
-import FaceScan3D from "./FaceScan3D";
+import FaceModel3D from "./FaceModel3D";
 import { useIsMobile } from "./useMediaQuery";
 
 const STAGE_LABEL = ["Detecting face…", "Mapping 468 landmarks…", "Analyzing wellness…", "Analysis complete"];
@@ -109,8 +109,8 @@ export default function PhoneMockup() {
             {/* holographic floor grid */}
             <div style={{ position: "absolute", inset: 0, backgroundImage: "linear-gradient(rgba(0,245,212,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(0,245,212,0.04) 1px, transparent 1px)", backgroundSize: "26px 26px", maskImage: "radial-gradient(ellipse at 50% 50%, #000 30%, transparent 75%)", WebkitMaskImage: "radial-gradient(ellipse at 50% 50%, #000 30%, transparent 75%)" }} />
 
-            {/* 3D face point-cloud */}
-            <FaceScan3D stage={stage} />
+            {/* Real WebGL 3D face point-cloud */}
+            <FaceModel3D stage={stage} />
 
             {/* Face-detection bounding box (frames the head) */}
             <motion.div

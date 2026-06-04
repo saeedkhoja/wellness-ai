@@ -1,108 +1,148 @@
 "use client";
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
-import { Upload, Cpu, BarChart3 } from "lucide-react";
+import { Camera, ScanFace, HeartPulse } from "lucide-react";
 import { Container, Divider, SectionHeader } from "./Section";
+import { useIsMobile } from "./useMediaQuery";
 
 const STEPS = [
   {
-    num: "01", icon: Upload, color: "#00F5D4",
-    title: "Upload Your Selfie",
-    desc: "Take a quick selfie or upload any photo. No special lighting or app download needed.",
-    visual: (
-      <div style={{ height: 110, display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <div style={{ width: 76, height: 92, borderRadius: 14, border: "2px dashed rgba(0,245,212,0.35)", background: "rgba(0,245,212,0.04)", display: "flex", alignItems: "center", justifyContent: "center", position: "relative" }}>
-          <Upload size={28} color="#00F5D4" />
-          {[0,1,2].map(i => (
-            <div key={i} style={{ position: "absolute", width: 6, height: 6, borderRadius: "50%", background: "#00F5D4", top: `${-8 - i * 13}px`, left: `${22 + i * 16}px`, animation: `pulse-dot ${1.2 + i * 0.3}s ease-in-out ${i * 0.2}s infinite`, opacity: 0.7 }} />
-          ))}
-        </div>
-      </div>
-    ),
+    num: "1", icon: Camera, color: "#00F5D4",
+    title: "Take a Selfie",
+    desc: "Snap or upload a photo. Any phone, any lighting — no app to install.",
+    chip: "~10 seconds",
   },
   {
-    num: "02", icon: Cpu, color: "#00BBFF",
+    num: "2", icon: ScanFace, color: "#00BBFF",
     title: "AI Scans Your Face",
-    desc: "Our neural network maps 468 facial landmarks in milliseconds, detecting wellness patterns invisible to the naked eye.",
-    visual: (
-      <div style={{ height: 110, display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <div style={{ width: 74, height: 88, borderRadius: 12, border: "1px solid rgba(0,187,255,0.25)", background: "rgba(0,187,255,0.04)", position: "relative", overflow: "hidden" }}>
-          <div style={{ position: "absolute", left: 0, right: 0, height: 2, background: "linear-gradient(90deg,transparent,#00BBFF,transparent)", animation: "scan-face 2.5s ease-in-out infinite" }} />
-          {[[50,22],[30,38],[70,38],[42,52],[58,52],[50,66]].map(([x,y],i) => (
-            <div key={i} style={{ position: "absolute", width: 4, height: 4, borderRadius: "50%", background: "#00BBFF", left: `${x}%`, top: `${y}%`, transform: "translate(-50%,-50%)", animation: `pulse-dot ${1 + i * 0.12}s ease-in-out ${i * 0.08}s infinite`, boxShadow: "0 0 4px #00BBFF" }} />
-          ))}
-        </div>
-      </div>
-    ),
+    desc: "Our neural network reads 468 facial points to detect wellness signals.",
+    chip: "AI vision",
   },
   {
-    num: "03", icon: BarChart3, color: "#7B61FF",
-    title: "Get Wellness Insights",
-    desc: "Receive your complete wellness report — sleep, energy, stress, skin and more — instantly.",
-    visual: (
-      <div style={{ height: 110, display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <div style={{ width: 150 }}>
-          {[{ l:"Sleep",val:92,c:"#00BBFF" },{ l:"Energy",val:87,c:"#00F5D4" },{ l:"Stress",val:6,c:"#00E676",inv:true }].map((m,i) => (
-            <div key={m.l} style={{ marginBottom: 10 }}>
-              <div style={{ display:"flex", justifyContent:"space-between", fontSize:10, marginBottom:4 }}>
-                <span style={{ color:"rgba(255,255,255,0.5)" }}>{m.l}</span>
-                <span style={{ color:m.c, fontWeight:700 }}>{m.inv ? 100-m.val : m.val}%</span>
-              </div>
-              <div style={{ height:4, borderRadius:9999, background:"rgba(255,255,255,0.07)", overflow:"hidden" }}>
-                <motion.div style={{ height:"100%", background:m.c, borderRadius:9999 }}
-                  initial={{ width:0 }}
-                  whileInView={{ width:`${m.inv?100-m.val:m.val}%` }}
-                  viewport={{ once:true }}
-                  transition={{ duration:1, delay:0.4+i*0.15 }}
-                />
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    ),
+    num: "3", icon: HeartPulse, color: "#7B61FF",
+    title: "See Your Results",
+    desc: "Get clear scores for sleep, energy, stress, skin and more — instantly.",
+    chip: "Instant report",
   },
 ];
+
+function Node({ step, active }: { step: typeof STEPS[0]; active: boolean }) {
+  return (
+    <div style={{ position: "relative", flexShrink: 0 }}>
+      {/* glow */}
+      <div style={{
+        position: "absolute", inset: -6, borderRadius: "50%",
+        background: `radial-gradient(circle, ${step.color}40, transparent 70%)`,
+        opacity: active ? 1 : 0, transition: "opacity 0.5s", filter: "blur(6px)",
+      }} />
+      <div style={{
+        position: "relative", width: 84, height: 84, borderRadius: "50%",
+        background: "rgba(255,255,255,0.03)",
+        border: `1.5px solid ${step.color}55`,
+        display: "flex", alignItems: "center", justifyContent: "center",
+        boxShadow: active ? `0 0 28px ${step.color}30` : "none",
+        transition: "box-shadow 0.5s",
+      }}>
+        <step.icon size={32} color={step.color} strokeWidth={1.8} />
+        {/* number badge */}
+        <div style={{
+          position: "absolute", top: -6, right: -6,
+          width: 30, height: 30, borderRadius: "50%",
+          background: "linear-gradient(135deg,#00F5D4,#00BBFF,#7B61FF)",
+          display: "flex", alignItems: "center", justifyContent: "center",
+          fontSize: 14, fontWeight: 900, color: "#000",
+          border: "3px solid #050505",
+        }}>{step.num}</div>
+      </div>
+    </div>
+  );
+}
 
 export default function HowItWorks() {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-60px" });
+  const isMobile = useIsMobile();
 
   return (
     <section id="how-it-works" ref={ref} style={{ position: "relative", padding: "120px 0" }}>
       <Divider />
       <Container>
-        <motion.div initial={{ opacity:0, y:20 }} animate={inView?{opacity:1,y:0}:{}} transition={{ duration:0.6 }}>
-          <SectionHeader eyebrow="Simple Process" title="From selfie to insights in" titleGradient="three steps" subtitle="No app download. No account required. Just instant results." />
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.6 }}>
+          <SectionHeader
+            eyebrow="How It Works"
+            title="Three simple steps to"
+            titleGradient="your wellness score"
+            subtitle="No signup. No waiting. From selfie to insights in under a minute."
+          />
         </motion.div>
 
-        <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(280px, 1fr))", gap:20 }}>
-          {STEPS.map((s, i) => (
-            <motion.div key={s.num}
-              initial={{ opacity:0, y:32 }}
-              animate={inView?{opacity:1,y:0}:{}}
-              transition={{ duration:0.55, delay:i*0.12 }}
-              whileHover={{ y:-6 }}
-              style={{
-                borderRadius:22, padding:"32px 28px",
-                background:"rgba(255,255,255,0.03)",
-                border:"1px solid rgba(255,255,255,0.09)",
-                position:"relative", overflow:"hidden", cursor:"default",
-              }}
-            >
-              <div style={{ position:"absolute", top:0, left:0, right:0, height:2, background:`linear-gradient(90deg,transparent,${s.color}80,transparent)` }} />
-              <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:16 }}>
-                <span style={{ fontSize:40, fontWeight:900, color:"rgba(255,255,255,0.06)" }}>{s.num}</span>
-                <div style={{ width:40, height:40, borderRadius:12, background:`${s.color}12`, border:`1px solid ${s.color}28`, display:"flex", alignItems:"center", justifyContent:"center" }}>
-                  <s.icon size={18} color={s.color} />
+        {isMobile ? (
+          /* ── Mobile: vertical timeline ── */
+          <div style={{ position: "relative", paddingLeft: 8 }}>
+            {/* vertical connecting line */}
+            <div style={{
+              position: "absolute", left: 49, top: 30, bottom: 60,
+              width: 2,
+              background: "linear-gradient(180deg, #00F5D4, #00BBFF, #7B61FF)",
+              opacity: 0.35,
+            }} />
+            {STEPS.map((step, i) => (
+              <motion.div
+                key={step.num}
+                initial={{ opacity: 0, x: -16 }}
+                animate={inView ? { opacity: 1, x: 0 } : {}}
+                transition={{ duration: 0.5, delay: i * 0.15 }}
+                style={{ display: "flex", gap: 20, alignItems: "flex-start", marginBottom: i < STEPS.length - 1 ? 36 : 0, position: "relative" }}
+              >
+                <Node step={step} active={inView} />
+                <div style={{ paddingTop: 10 }}>
+                  <h3 style={{ fontSize: 19, fontWeight: 700, color: "#fff", marginBottom: 7 }}>{step.title}</h3>
+                  <p style={{ fontSize: 14, color: "rgba(255,255,255,0.5)", lineHeight: 1.6, marginBottom: 10 }}>{step.desc}</p>
+                  <span style={{
+                    fontSize: 11, fontWeight: 600, color: step.color,
+                    padding: "4px 12px", borderRadius: 9999,
+                    background: `${step.color}14`, border: `1px solid ${step.color}28`,
+                  }}>{step.chip}</span>
                 </div>
-              </div>
-              {s.visual}
-              <h3 style={{ fontSize:20, fontWeight:700, color:"#fff", marginBottom:10 }}>{s.title}</h3>
-              <p style={{ fontSize:14, color:"rgba(255,255,255,0.45)", lineHeight:1.65 }}>{s.desc}</p>
-            </motion.div>
-          ))}
-        </div>
+              </motion.div>
+            ))}
+          </div>
+        ) : (
+          /* ── Desktop: horizontal connected flow ── */
+          <div style={{ position: "relative" }}>
+            {/* horizontal connecting line behind nodes */}
+            <motion.div
+              style={{
+                position: "absolute", top: 42, left: "16.66%", right: "16.66%", height: 2,
+                background: "linear-gradient(90deg, #00F5D4, #00BBFF, #7B61FF)",
+                opacity: 0.3, transformOrigin: "left",
+              }}
+              initial={{ scaleX: 0 }}
+              animate={inView ? { scaleX: 1 } : {}}
+              transition={{ duration: 1, delay: 0.3, ease: "easeInOut" }}
+            />
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 24 }}>
+              {STEPS.map((step, i) => (
+                <motion.div
+                  key={step.num}
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={inView ? { opacity: 1, y: 0 } : {}}
+                  transition={{ duration: 0.55, delay: 0.2 + i * 0.18 }}
+                  style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", position: "relative" }}
+                >
+                  <Node step={step} active={inView} />
+                  <h3 style={{ fontSize: 21, fontWeight: 700, color: "#fff", margin: "24px 0 10px" }}>{step.title}</h3>
+                  <p style={{ fontSize: 15, color: "rgba(255,255,255,0.5)", lineHeight: 1.65, maxWidth: 280, marginBottom: 16 }}>{step.desc}</p>
+                  <span style={{
+                    fontSize: 12, fontWeight: 600, color: step.color,
+                    padding: "5px 14px", borderRadius: 9999,
+                    background: `${step.color}14`, border: `1px solid ${step.color}28`,
+                  }}>{step.chip}</span>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        )}
       </Container>
     </section>
   );

@@ -3,6 +3,7 @@ import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { Container, Divider } from "./Section";
+import { openUpload } from "./useFaceAnalyze";
 
 export default function FinalCTA() {
   const ref = useRef(null);
@@ -27,12 +28,12 @@ export default function FinalCTA() {
           <p style={{ fontSize:"clamp(15px,2vw,19px)",color:"rgba(255,255,255,0.44)",maxWidth:460,margin:"0 auto 44px",lineHeight:1.65 }}>
             One selfie. Five seconds. Instant insights into your sleep, stress, energy, and skin condition.
           </p>
-          <a href="#upload" style={{
+          <button onClick={openUpload} style={{
             display:"inline-flex",alignItems:"center",gap:12,
-            padding:"17px 44px",borderRadius:9999,
+            padding:"17px 44px",borderRadius:9999, border:"none", cursor:"pointer",
             background:"linear-gradient(135deg,#00F5D4,#00BBFF,#7B61FF)",
             backgroundSize:"200% 200%",animation:"gradient-shift 5s ease infinite",
-            color:"#000",fontSize:18,fontWeight:800,textDecoration:"none",
+            color:"#000",fontSize:18,fontWeight:800,
             boxShadow:"0 0 48px rgba(0,245,212,0.26)",
             transition:"transform .2s, box-shadow .2s",
           }}
@@ -42,7 +43,7 @@ export default function FinalCTA() {
             <Sparkles size={19} />
             Start Free Scan
             <ArrowRight size={19} strokeWidth={2.5} />
-          </a>
+          </button>
           <div style={{ display:"flex",flexWrap:"wrap",gap:20,justifyContent:"center",marginTop:28 }}>
             {["No credit card","No account needed","Results in 5 seconds","GDPR compliant","Zero data retention"].map(t => (
               <div key={t} style={{ display:"flex",alignItems:"center",gap:7,fontSize:13,color:"rgba(255,255,255,0.32)" }}>

@@ -1,6 +1,9 @@
 "use client";
 import { motion } from "framer-motion";
 import { Moon, Zap, Brain, Eye, Sparkles, Heart, RefreshCw, Share2 } from "lucide-react";
+import { useIsMobile } from "./useMediaQuery";
+import { shareResult } from "./shareResult";
+import { useState } from "react";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type ApiResult = Record<string, any>;
@@ -91,6 +94,27 @@ export default function ResultsPanel({
   const s = normalize(result);
   const overallLabel = getLabel(s.overall);
   const overallColor = getLabelColor(s.overall);
+  const isMobile = useIsMobile();
+  const [shareState, setShareState] = useState<"idle" | "working" | "shared" | "downloaded">("idle");
+
+  const metricValues = METRICS.map(m => ({
+    label: m.label,
+    value: m.invert ? 100 - s[m.key] : s[m.key],
+    color: m.color,
+  }));
+
+  const handleShare = async () => {
+    setShareState("working");
+    const res = await shareResult({
+      overall: s.overall,
+      label: overallLabel,
+      color: overallColor,
+      metrics: metricValues,
+      photoUrl: preview,
+    });
+    setShareState(res === "downloaded" ? "downloaded" : "shared");
+    setTimeout(() => setShareState("idle"), 2600);
+  };
 
   return (
     <div style={{ maxWidth: 900, margin: "0 auto" }}>
@@ -103,8 +127,8 @@ export default function ResultsPanel({
           background: "rgba(255,255,255,0.04)",
           border: "1px solid rgba(255,255,255,0.1)",
           borderRadius: 24,
-          padding: "32px 36px",
-          marginBottom: 16,
+          padding: isMobile ? "24px 20px" : "32px 36px",
+          marginBottom: 14,
           position: "relative",
           overflow: "hidden",
           backdropFilter: "blur(24px)",
@@ -117,15 +141,21 @@ export default function ResultsPanel({
           background: `linear-gradient(90deg, transparent, ${overallColor}90, #00BBFF80, transparent)`,
         }} />
 
-        <div style={{ display: "flex", alignItems: "center", gap: 28, flexWrap: "wrap" }}>
+        <div style={{
+          display: "flex",
+          alignItems: "center",
+          gap: isMobile ? 16 : 28,
+          flexDirection: isMobile ? "column" : "row",
+          textAlign: isMobile ? "center" : "left",
+        }}>
           {/* Photo */}
           {preview && (
-            <div style={{ position: "relative", flexShrink: 0 }}>
+            <div style={{ position: "relative", flexShrink: 0, order: isMobile ? 1 : 0 }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={preview} alt="Analyzed selfie"
                 style={{
-                  width: 88, height: 88,
+                  width: isMobile ? 76 : 88, height: isMobile ? 76 : 88,
                   borderRadius: 16,
                   objectFit: "cover",
                   border: `2px solid ${overallColor}40`,
@@ -144,45 +174,52 @@ export default function ResultsPanel({
             </div>
           )}
 
-          {/* Score */}
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <p style={{ fontSize: 12, color: "rgba(255,255,255,0.35)", marginBottom: 6, letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: 500 }}>
-              Wellness Score
-            </p>
-            <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
-              <motion.span
-                style={{ fontSize: 64, fontWeight: 900, lineHeight: 1, color: overallColor }}
-                initial={{ scale: 0.6, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ duration: 0.6, type: "spring", delay: 0.1 }}
-              >
-                {s.overall}
-              </motion.span>
-              <span style={{ fontSize: 24, color: "rgba(255,255,255,0.3)", fontWeight: 700 }}>/100</span>
+          {/* Score + ring row on mobile */}
+          <div style={{
+            display: "flex", alignItems: "center", gap: isMobile ? 18 : 28,
+            order: isMobile ? 2 : 0, flex: 1, minWidth: 0,
+            width: isMobile ? "100%" : undefined,
+            justifyContent: isMobile ? "center" : "space-between",
+          }}>
+            {/* Score */}
+            <div style={{ minWidth: 0, textAlign: isMobile ? "left" : "left" }}>
+              <p style={{ fontSize: 11, color: "rgba(255,255,255,0.35)", marginBottom: 6, letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: 500 }}>
+                Wellness Score
+              </p>
+              <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
+                <motion.span
+                  style={{ fontSize: isMobile ? 52 : 64, fontWeight: 900, lineHeight: 1, color: overallColor }}
+                  initial={{ scale: 0.6, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ duration: 0.6, type: "spring", delay: 0.1 }}
+                >
+                  {s.overall}
+                </motion.span>
+                <span style={{ fontSize: 22, color: "rgba(255,255,255,0.3)", fontWeight: 700 }}>/100</span>
+              </div>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 6 }}>
+                <span style={{
+                  fontSize: 12, fontWeight: 600,
+                  padding: "3px 10px", borderRadius: 9999,
+                  background: `${overallColor}18`,
+                  border: `1px solid ${overallColor}35`,
+                  color: overallColor,
+                }}>
+                  {overallLabel}
+                </span>
+              </div>
             </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 4 }}>
-              <span style={{
-                fontSize: 12, fontWeight: 600,
-                padding: "3px 10px", borderRadius: 9999,
-                background: `${overallColor}18`,
-                border: `1px solid ${overallColor}35`,
-                color: overallColor,
-              }}>
-                {overallLabel}
-              </span>
-              <div style={{ height: 1, flex: 1, background: "rgba(255,255,255,0.07)" }} />
-            </div>
-          </div>
 
-          {/* Overall ring */}
-          <div style={{ position: "relative", flexShrink: 0 }}>
-            <Ring value={s.overall} color={overallColor} size={110} />
-            <div style={{
-              position: "absolute", inset: 0,
-              display: "flex", flexDirection: "column",
-              alignItems: "center", justifyContent: "center",
-            }}>
-              <span style={{ fontSize: 11, color: "rgba(255,255,255,0.35)", fontWeight: 500 }}>TOTAL</span>
+            {/* Overall ring */}
+            <div style={{ position: "relative", flexShrink: 0 }}>
+              <Ring value={s.overall} color={overallColor} size={isMobile ? 92 : 110} />
+              <div style={{
+                position: "absolute", inset: 0,
+                display: "flex", flexDirection: "column",
+                alignItems: "center", justifyContent: "center",
+              }}>
+                <span style={{ fontSize: 10, color: "rgba(255,255,255,0.35)", fontWeight: 500 }}>TOTAL</span>
+              </div>
             </div>
           </div>
         </div>
@@ -207,8 +244,8 @@ export default function ResultsPanel({
       {/* ─── Metric cards ─── */}
       <div style={{
         display: "grid",
-        gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))",
-        gap: 12,
+        gridTemplateColumns: isMobile ? "repeat(2, 1fr)" : "repeat(auto-fill, minmax(160px, 1fr))",
+        gap: isMobile ? 10 : 12,
         marginBottom: 16,
       }}>
         {METRICS.map((m, i) => {
@@ -224,7 +261,7 @@ export default function ResultsPanel({
                 background: "rgba(255,255,255,0.03)",
                 border: "1px solid rgba(255,255,255,0.08)",
                 borderRadius: 18,
-                padding: "20px 16px",
+                padding: isMobile ? "14px 10px" : "20px 16px",
                 textAlign: "center",
                 backdropFilter: "blur(16px)",
                 WebkitBackdropFilter: "blur(16px)",
@@ -238,20 +275,20 @@ export default function ResultsPanel({
               }} />
 
               {/* Ring */}
-              <div style={{ position: "relative", display: "inline-block", marginBottom: 10 }}>
-                <Ring value={display} color={m.color} size={72} />
+              <div style={{ position: "relative", display: "inline-block", marginBottom: isMobile ? 6 : 10 }}>
+                <Ring value={display} color={m.color} size={isMobile ? 58 : 72} />
                 <div style={{
                   position: "absolute", inset: 0,
                   display: "flex", alignItems: "center", justifyContent: "center",
                 }}>
-                  <m.icon size={18} color={m.color} />
+                  <m.icon size={isMobile ? 15 : 18} color={m.color} />
                 </div>
               </div>
 
-              <div style={{ fontSize: 22, fontWeight: 800, color: m.color, marginBottom: 2 }}>
+              <div style={{ fontSize: isMobile ? 18 : 22, fontWeight: 800, color: m.color, marginBottom: 2 }}>
                 {display}%
               </div>
-              <div style={{ fontSize: 12, color: "rgba(255,255,255,0.5)", fontWeight: 500, marginBottom: 6 }}>
+              <div style={{ fontSize: isMobile ? 11 : 12, color: "rgba(255,255,255,0.5)", fontWeight: 500, marginBottom: isMobile ? 4 : 6 }}>
                 {m.label}
               </div>
               <div style={{
@@ -328,25 +365,24 @@ export default function ResultsPanel({
           Analyze Another Photo
         </button>
         <button
-          onClick={() => {
-            const text = `My Wellness AI Score: ${s.overall}/100 (${overallLabel}) 🌟\nSleep: ${s.sleep}% | Energy: ${s.energy}% | Stress: ${s.stress}%\nAnalyze yours → wellnessai.app`;
-            navigator.clipboard?.writeText(text);
-          }}
+          onClick={handleShare}
+          disabled={shareState === "working"}
           style={{
             display: "inline-flex", alignItems: "center", gap: 8,
             padding: "12px 24px", borderRadius: 9999,
-            background: "rgba(255,255,255,0.05)",
-            border: "1px solid rgba(255,255,255,0.12)",
-            color: "rgba(255,255,255,0.7)",
+            background: shareState === "shared" || shareState === "downloaded" ? "rgba(0,230,118,0.12)" : "rgba(255,255,255,0.05)",
+            border: `1px solid ${shareState === "shared" || shareState === "downloaded" ? "rgba(0,230,118,0.4)" : "rgba(255,255,255,0.12)"}`,
+            color: shareState === "shared" || shareState === "downloaded" ? "#00E676" : "rgba(255,255,255,0.7)",
             fontSize: 14, fontWeight: 500,
-            cursor: "pointer",
-            transition: "border-color 0.2s",
+            cursor: shareState === "working" ? "wait" : "pointer",
+            transition: "all 0.2s",
           }}
-          onMouseEnter={e => ((e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.25)")}
-          onMouseLeave={e => ((e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.12)")}
         >
           <Share2 size={15} />
-          Share Results
+          {shareState === "working" ? "Preparing…"
+            : shareState === "shared" ? "Shared!"
+            : shareState === "downloaded" ? "Saved image ✓"
+            : "Share Results"}
         </button>
       </motion.div>
     </div>

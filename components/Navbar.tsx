@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Activity, Zap, Menu, X } from "lucide-react";
 import { useIsMobile } from "./useMediaQuery";
+import { openUpload } from "./useFaceAnalyze";
 
 const LINKS = [
   { label: "How It Works", href: "#how-it-works" },
@@ -85,12 +86,11 @@ export default function Navbar() {
           {/* Right side */}
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             {!isMobile && (
-              <a href="#upload" style={{
+              <button onClick={openUpload} style={{
                 display: "inline-flex", alignItems: "center", gap: 7,
-                padding: "9px 20px", borderRadius: 9999,
+                padding: "9px 20px", borderRadius: 9999, border: "none", cursor: "pointer",
                 background: "linear-gradient(135deg,#00F5D4,#00BBFF,#7B61FF)",
                 color: "#000", fontSize: 13, fontWeight: 700,
-                textDecoration: "none",
                 boxShadow: "0 0 20px rgba(0,245,212,0.2)",
                 transition: "transform 0.2s, box-shadow 0.2s",
               }}
@@ -98,7 +98,7 @@ export default function Navbar() {
                 onMouseLeave={e => { const el = e.currentTarget as HTMLElement; el.style.transform = "scale(1)"; el.style.boxShadow = "0 0 20px rgba(0,245,212,0.2)"; }}
               >
                 <Zap size={13} /> Free Scan
-              </a>
+              </button>
             )}
             {isMobile && (
               <button
@@ -157,24 +157,22 @@ export default function Navbar() {
               </motion.a>
             ))}
 
-            <motion.a
-              href="#upload"
-              onClick={() => setOpen(false)}
+            <motion.button
+              onClick={() => { setOpen(false); openUpload(); }}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.35 }}
               style={{
                 marginTop: 32,
                 display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 9,
-                padding: "17px 32px", borderRadius: 9999,
+                padding: "17px 32px", borderRadius: 9999, border: "none", cursor: "pointer",
                 background: "linear-gradient(135deg,#00F5D4,#00BBFF,#7B61FF)",
                 color: "#000", fontSize: 16, fontWeight: 700,
-                textDecoration: "none",
                 boxShadow: "0 0 32px rgba(0,245,212,0.3)",
               }}
             >
               <Zap size={16} /> Start Free Scan
-            </motion.a>
+            </motion.button>
 
             <p style={{ marginTop: "auto", textAlign: "center", fontSize: 12, color: "rgba(255,255,255,0.25)" }}>
               AI wellness insights · Not medical advice

@@ -12,6 +12,7 @@ import PrivacySection  from "@/components/PrivacySection";
 import Testimonials    from "@/components/Testimonials";
 import FinalCTA        from "@/components/FinalCTA";
 import Footer          from "@/components/Footer";
+import UploadModal     from "@/components/UploadModal";
 
 export default function Home() {
   return (
@@ -40,6 +41,9 @@ export default function Home() {
         <FinalCTA />
         <Footer />
       </main>
+
+      {/* Instant Try-It modal — opens from any "Analyze / Free Scan" CTA */}
+      <UploadModal />
     </>
   );
 }
