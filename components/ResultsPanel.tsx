@@ -1,6 +1,6 @@
 "use client";
 import { motion } from "framer-motion";
-import { Moon, Zap, Brain, Eye, Sparkles, Heart, RefreshCw, Share2 } from "lucide-react";
+import { Moon, Zap, Brain, Eye, Sparkles, Heart, RefreshCw, Share2, Lightbulb, AlertTriangle, TrendingUp, CheckCircle2 } from "lucide-react";
 import { useIsMobile } from "./useMediaQuery";
 import { shareResult } from "./shareResult";
 import { useState } from "react";
@@ -61,6 +61,53 @@ function getLabelColor(score: number): string {
   if (score >= 30) return "#FFC857";
   return "#FF6B6B";
 }
+
+/* ─── Personalized recommendations per criterion (based on the displayed 0–100
+   value, where higher = better for every metric) ─── */
+const RECS: Record<string, { low: string; mid: string; high: string }> = {
+  sleep: {
+    low:  "You look sleep-deprived. Aim for 7–9 hours and keep a steady bedtime.",
+    mid:  "Decent rest — avoid screens an hour before bed to sleep deeper.",
+    high: "Excellent sleep! Keep your consistent sleep schedule.",
+  },
+  energy: {
+    low:  "Energy is low. Hydrate, get morning sunlight and move a little.",
+    mid:  "Moderate energy — light exercise and balanced meals will lift it.",
+    high: "Great energy levels! Maintain your active routine.",
+  },
+  stress: {
+    low:  "High stress signs. Try 5 minutes of slow breathing or a short walk.",
+    mid:  "Manageable stress — add regular breaks and a little mindfulness.",
+    high: "You look calm and relaxed. Keep managing stress well!",
+  },
+  skin: {
+    low:  "Skin needs care. Hydrate, use SPF daily and cleanse gently twice a day.",
+    mid:  "Decent skin — drink more water and moisturize regularly to improve.",
+    high: "Healthy, glowing skin! Keep up your skincare routine.",
+  },
+  darkEyes: {
+    low:  "Noticeable dark circles. Prioritize sleep, cut salt and drink more water.",
+    mid:  "Mild under-eye shadows — extra rest and hydration will help.",
+    high: "Bright, well-rested eyes. Nicely done!",
+  },
+  overall: {
+    low:  "Your wellness needs attention. Start with better sleep, water and stress relief.",
+    mid:  "You're doing okay — small daily habits will push your score higher.",
+    high: "Outstanding wellness! Keep up your healthy lifestyle.",
+  },
+};
+
+type Tier = "low" | "mid" | "high";
+function getTier(v: number): Tier {
+  if (v < 55) return "low";
+  if (v < 80) return "mid";
+  return "high";
+}
+const TIER_META: Record<Tier, { color: string; label: string; icon: typeof Lightbulb }> = {
+  low:  { color: "#FF6B6B", label: "Needs work", icon: AlertTriangle },
+  mid:  { color: "#FFC857", label: "Improve",    icon: TrendingUp },
+  high: { color: "#00E676", label: "Great",      icon: CheckCircle2 },
+};
 
 /* ─── Ring SVG ─── */
 function Ring({ value, color, size = 100 }: { value: number; color: string; size?: number }) {
@@ -304,6 +351,76 @@ export default function ResultsPanel({
           );
         })}
       </div>
+
+      {/* ─── Personalized recommendations / offers ─── */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay: 0.5 }}
+        style={{
+          background: "rgba(255,255,255,0.03)",
+          border: "1px solid rgba(255,255,255,0.08)",
+          borderRadius: 20,
+          padding: isMobile ? "20px 16px" : "26px 28px",
+          marginBottom: 16,
+          position: "relative",
+          overflow: "hidden",
+        }}
+      >
+        <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 2, background: "linear-gradient(90deg, transparent, #00F5D4, #7B61FF, transparent)" }} />
+
+        {/* header */}
+        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 18 }}>
+          <div style={{ width: 38, height: 38, borderRadius: 11, background: "rgba(0,245,212,0.1)", border: "1px solid rgba(0,245,212,0.25)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+            <Lightbulb size={18} color="#00F5D4" />
+          </div>
+          <div>
+            <h3 style={{ fontSize: 16, fontWeight: 700, color: "#fff" }}>Your Personalized Plan</h3>
+            <p style={{ fontSize: 12, color: "rgba(255,255,255,0.4)" }}>Simple tips to boost your wellness score</p>
+          </div>
+        </div>
+
+        {/* overall banner */}
+        {(() => {
+          const tier = getTier(s.overall);
+          return (
+            <div style={{ display: "flex", gap: 12, alignItems: "flex-start", padding: "14px 16px", borderRadius: 14, background: `${overallColor}10`, border: `1px solid ${overallColor}28`, marginBottom: 14 }}>
+              <Heart size={18} color={overallColor} style={{ flexShrink: 0, marginTop: 2 }} />
+              <div>
+                <div style={{ fontSize: 13, fontWeight: 700, color: overallColor, marginBottom: 3 }}>Overall {s.overall}% · {overallLabel}</div>
+                <div style={{ fontSize: 13, color: "rgba(255,255,255,0.6)", lineHeight: 1.5 }}>{RECS.overall[tier]}</div>
+              </div>
+            </div>
+          );
+        })()}
+
+        {/* per-metric tips — most-needed first */}
+        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          {METRICS.map(m => ({ m, val: m.invert ? 100 - s[m.key] : s[m.key] }))
+            .sort((a, b) => a.val - b.val)
+            .map(({ m, val }) => {
+              const tier = getTier(val);
+              const tm = TIER_META[tier];
+              return (
+                <div key={m.key} style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
+                  <div style={{ width: 34, height: 34, borderRadius: 10, flexShrink: 0, background: `${m.color}12`, border: `1px solid ${m.color}25`, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                    <m.icon size={15} color={m.color} />
+                  </div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 3, flexWrap: "wrap" }}>
+                      <span style={{ fontSize: 13, fontWeight: 600, color: "#fff" }}>{m.label}</span>
+                      <span style={{ fontSize: 11, fontWeight: 700, color: m.color }}>{val}%</span>
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 10, fontWeight: 600, color: tm.color, padding: "2px 8px", borderRadius: 9999, background: `${tm.color}14`, border: `1px solid ${tm.color}28` }}>
+                        <tm.icon size={10} /> {tm.label}
+                      </span>
+                    </div>
+                    <p style={{ fontSize: 13, color: "rgba(255,255,255,0.55)", lineHeight: 1.5 }}>{RECS[m.key][tier]}</p>
+                  </div>
+                </div>
+              );
+            })}
+        </div>
+      </motion.div>
 
       {/* ─── Raw data accordion (if unusual fields) ─── */}
       {result.raw && (

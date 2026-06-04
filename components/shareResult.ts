@@ -1,6 +1,10 @@
 /* Generates a polished, single-screen wellness result card (PNG) and shares it
    via the Web Share API (with image file on mobile), falling back to download. */
 
+import { SITE_URL } from "@/lib/site";
+
+const SITE_HOST = SITE_URL.replace(/^https?:\/\//, "").replace(/\/$/, "");
+
 export interface ShareMetric { label: string; value: number; color: string; }
 export interface ShareParams {
   overall: number;
@@ -126,7 +130,7 @@ export async function buildResultCard(p: ShareParams): Promise<Blob | null> {
   ctx.fillStyle = "rgba(255,255,255,0.35)"; ctx.font = `500 28px ${fontStack}`; ctx.textBaseline = "middle";
   ctx.fillText("Analyze your face for free", M, H - 70);
   ctx.fillStyle = p.color; ctx.font = `700 28px ${fontStack}`; ctx.textAlign = "right";
-  ctx.fillText("wellnessai.app", W - M, H - 70);
+  ctx.fillText(SITE_HOST, W - M, H - 70);
 
   return new Promise((res) => canvas.toBlob((b) => res(b), "image/png", 0.95));
 }
@@ -136,7 +140,7 @@ export async function shareResult(p: ShareParams): Promise<"shared" | "downloade
     const blob = await buildResultCard(p);
     if (!blob) return "failed";
     const file = new File([blob], "wellness-result.png", { type: "image/png" });
-    const text = `My Wellness AI Score: ${p.overall}/100 (${p.label}) — analyze yours free!`;
+    const text = `My Wellness AI Score: ${p.overall}/100 (${p.label}) — analyze yours free at ${SITE_HOST}`;
 
     const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
     if (nav.canShare && nav.canShare({ files: [file] })) {
