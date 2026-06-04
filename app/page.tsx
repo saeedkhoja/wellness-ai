@@ -13,6 +13,7 @@ import Testimonials    from "@/components/Testimonials";
 import FinalCTA        from "@/components/FinalCTA";
 import Footer          from "@/components/Footer";
 import UploadModal     from "@/components/UploadModal";
+import MobileCTA       from "@/components/MobileCTA";
 
 export default function Home() {
   return (
@@ -44,6 +45,9 @@ export default function Home() {
 
       {/* Instant Try-It modal — opens from any "Analyze / Free Scan" CTA */}
       <UploadModal />
+
+      {/* Always-visible mobile "Scan My Face" bar */}
+      <MobileCTA />
     </>
   );
 }
