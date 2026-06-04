@@ -1,271 +1,211 @@
 "use client";
 import { motion } from "framer-motion";
 import { useState, useEffect } from "react";
+import { CheckCircle2, ScanFace } from "lucide-react";
+import FaceScan3D from "./FaceScan3D";
+import { useIsMobile } from "./useMediaQuery";
 
-const STAGES = ["Detecting face…", "Mapping landmarks…", "Analyzing wellness…", "Complete!"];
+const STAGE_LABEL = ["Detecting face…", "Mapping 468 landmarks…", "Analyzing wellness…", "Analysis complete"];
 const METRICS = [
-  { label: "Overall",  val: 93, color: "#00F5D4" },
-  { label: "Sleep",    val: 92, color: "#00BBFF" },
-  { label: "Energy",   val: 87, color: "#00E676" },
-  { label: "Stress",   val: 6,  color: "#00E676", invert: true },
-];
-
-// Face landmark positions (% of oval width/height)
-const DOTS: [number, number][] = [
-  [50,18],[30,32],[70,32],[22,44],[78,44],
-  [36,55],[64,55],[28,66],[72,66],[42,58],[58,58],
-  [50,68],[38,78],[62,78],[50,88],[32,46],[68,46],
+  { label: "Overall", val: 93, color: "#00F5D4" },
+  { label: "Sleep",   val: 92, color: "#00BBFF" },
+  { label: "Energy",  val: 87, color: "#00E676" },
+  { label: "Stress",  val: 6,  color: "#00E676", invert: true },
 ];
 
 export default function PhoneMockup() {
-  const [stage, setStage] = useState(0);
-  const [scanDone, setScanDone] = useState(false);
+  const [stage, setStage] = useState<0 | 1 | 2 | 3>(0);
   const [showResult, setShowResult] = useState(false);
-  const [barVals, setBarVals] = useState([0, 0, 0, 0]);
+  const [bars, setBars] = useState([0, 0, 0, 0]);
+  const [conf, setConf] = useState(0);
+  const isMobile = useIsMobile();
 
+  // Detection loop
   useEffect(() => {
-    // Cycle through stages
-    const t1 = setTimeout(() => setStage(1), 1400);
-    const t2 = setTimeout(() => setStage(2), 2800);
-    const t3 = setTimeout(() => { setStage(3); setScanDone(true); }, 4200);
-    const t4 = setTimeout(() => setShowResult(true), 4700);
-    // Animate bars
-    const t5 = setTimeout(() => setBarVals([93, 92, 87, 6]), 5000);
-    // Loop
-    const t6 = setTimeout(() => {
-      setStage(0); setScanDone(false); setShowResult(false); setBarVals([0,0,0,0]);
-    }, 8500);
-    return () => [t1,t2,t3,t4,t5,t6].forEach(clearTimeout);
+    let mounted = true;
+    const run = () => {
+      const timers: ReturnType<typeof setTimeout>[] = [];
+      const set = (fn: () => void, ms: number) => timers.push(setTimeout(() => mounted && fn(), ms));
+
+      setStage(0); setShowResult(false); setBars([0,0,0,0]); setConf(0);
+      // confidence ramp during detect
+      set(() => setConf(72), 400);
+      set(() => setConf(91), 900);
+      set(() => { setStage(1); setConf(98.7); }, 1500);
+      set(() => setStage(2), 3000);
+      set(() => setStage(3), 4500);
+      set(() => setShowResult(true), 5000);
+      set(() => setBars([93, 92, 87, 6]), 5300);
+      set(() => run(), 9500); // loop
+      return timers;
+    };
+    const timers = run();
+    return () => { mounted = false; timers.forEach(clearTimeout); };
   }, []);
 
-  // Restart loop when reset
-  useEffect(() => {
-    if (stage === 0 && !scanDone) {
-      const t1 = setTimeout(() => setStage(1), 1400);
-      const t2 = setTimeout(() => setStage(2), 2800);
-      const t3 = setTimeout(() => { setStage(3); setScanDone(true); }, 4200);
-      const t4 = setTimeout(() => setShowResult(true), 4700);
-      const t5 = setTimeout(() => setBarVals([93, 92, 87, 6]), 5000);
-      const t6 = setTimeout(() => {
-        setStage(0); setScanDone(false); setShowResult(false); setBarVals([0,0,0,0]);
-      }, 8500);
-      return () => [t1,t2,t3,t4,t5,t6].forEach(clearTimeout);
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stage]);
-
-  const dotColor = scanDone ? "#00E676" : stage >= 1 ? "#00F5D4" : "rgba(0,245,212,0.4)";
+  const scale = isMobile ? 0.86 : 1;
 
   return (
-    <div style={{
-      position: "relative",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-    }}>
-      {/* Outer glow */}
+    <div style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${scale})` }}>
+      {/* Ambient glow */}
       <div style={{
-        position: "absolute", inset: -24,
-        borderRadius: 60,
-        background: "radial-gradient(ellipse at 50% 40%, rgba(0,245,212,0.15) 0%, rgba(123,97,255,0.08) 50%, transparent 70%)",
-        filter: "blur(20px)",
-        pointerEvents: "none",
+        position: "absolute", inset: -30, borderRadius: 70,
+        background: "radial-gradient(ellipse at 50% 38%, rgba(0,245,212,0.16) 0%, rgba(123,97,255,0.09) 50%, transparent 70%)",
+        filter: "blur(24px)", pointerEvents: "none",
       }} />
 
-      {/* Phone frame */}
+      {/* Phone */}
       <motion.div
         animate={{ y: [0, -12, 0] }}
         transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
         style={{
-          width: 270,
-          height: 560,
-          borderRadius: 48,
-          background: "linear-gradient(180deg, #1c1c1e 0%, #111113 100%)",
-          border: "1px solid rgba(255,255,255,0.15)",
-          boxShadow: "0 0 0 1px rgba(255,255,255,0.06) inset, 0 40px 80px rgba(0,0,0,0.7), 0 0 60px rgba(0,245,212,0.08)",
-          position: "relative",
-          overflow: "hidden",
-          flexShrink: 0,
+          width: 280, height: 580, borderRadius: 50,
+          background: "linear-gradient(155deg, #232327 0%, #0f0f12 100%)",
+          border: "1px solid rgba(255,255,255,0.16)",
+          boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.05), 0 40px 80px rgba(0,0,0,0.7), 0 0 60px rgba(0,245,212,0.1)",
+          position: "relative", overflow: "hidden", flexShrink: 0,
         }}
       >
         {/* Screen */}
         <div style={{
-          position: "absolute",
-          top: 10, left: 10, right: 10, bottom: 10,
-          borderRadius: 40,
-          background: "#080810",
-          overflow: "hidden",
-          display: "flex",
-          flexDirection: "column",
+          position: "absolute", inset: 10, borderRadius: 42,
+          background: "#06060c", overflow: "hidden",
+          display: "flex", flexDirection: "column",
         }}>
-          {/* Status bar */}
+          {/* Dynamic island */}
           <div style={{
-            padding: "12px 18px 8px",
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            flexShrink: 0,
+            position: "absolute", top: 12, left: "50%", transform: "translateX(-50%)",
+            width: 86, height: 26, background: "#000", borderRadius: 14, zIndex: 20,
+            display: "flex", alignItems: "center", justifyContent: "flex-end", paddingRight: 12, gap: 6,
           }}>
-            <span style={{ fontSize: 11, fontWeight: 600, color: "rgba(255,255,255,0.6)" }}>9:41</span>
-            {/* Notch */}
-            <div style={{
-              width: 80, height: 20,
-              background: "#1c1c1e",
-              borderRadius: "0 0 14px 14px",
-              position: "absolute",
-              top: 10, left: "50%",
-              transform: "translateX(-50%)",
-            }} />
-            <span style={{ fontSize: 11, color: "rgba(255,255,255,0.6)" }}>▶▶ ⬛</span>
+            <div style={{ width: 7, height: 7, borderRadius: "50%", background: "#1c2530" }} />
           </div>
 
-          {/* Camera viewfinder area */}
-          <div style={{
-            flex: 1,
-            position: "relative",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            background: "linear-gradient(160deg, #080c14, #050810)",
-            overflow: "hidden",
-          }}>
-            {/* Grid lines for camera feel */}
-            <div style={{
-              position: "absolute", inset: 0,
-              backgroundImage: `
-                linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px)
-              `,
-              backgroundSize: "40px 40px",
-            }} />
-
-            {/* Face silhouette */}
-            <div style={{
-              width: 130, height: 165,
-              position: "relative",
-            }}>
-              {/* Face oval */}
-              <div style={{
-                position: "absolute", inset: 0,
-                borderRadius: "50% 50% 45% 45%",
-                border: `2px solid ${dotColor}`,
-                boxShadow: `0 0 16px ${dotColor}40`,
-                transition: "border-color 0.6s, box-shadow 0.6s",
-              }} />
-
-              {/* Landmark dots */}
-              {DOTS.map(([x, y], i) => (
-                <motion.div
-                  key={i}
-                  style={{
-                    position: "absolute",
-                    width: 4, height: 4,
-                    borderRadius: "50%",
-                    background: dotColor,
-                    left: `${x}%`, top: `${y}%`,
-                    transform: "translate(-50%,-50%)",
-                    boxShadow: `0 0 5px ${dotColor}`,
-                  }}
-                  initial={{ opacity: 0, scale: 0 }}
-                  animate={stage >= 1 ? { opacity: [0.4, 1, 0.4], scale: 1 } : { opacity: 0, scale: 0 }}
-                  transition={{
-                    opacity: { duration: 1.5, repeat: Infinity, delay: i * 0.05 },
-                    scale: { duration: 0.3, delay: i * 0.04 },
-                  }}
-                />
-              ))}
-
-              {/* Scan line */}
-              {!scanDone && stage >= 1 && (
-                <div style={{
-                  position: "absolute",
-                  left: -10, right: -10,
-                  height: 2,
-                  background: "linear-gradient(90deg, transparent, #00F5D4, transparent)",
-                  boxShadow: "0 0 8px rgba(0,245,212,0.6)",
-                  animation: "scan-face 2.2s ease-in-out infinite",
-                  borderRadius: 1,
-                }} />
-              )}
-
-              {/* Corner brackets */}
-              {[[-8,-8,1,1],[-8,"auto",1,"auto"],["auto",-8,"auto",1],["auto","auto","auto","auto"]].map((pos, i) => (
-                <div key={i} style={{
-                  position: "absolute",
-                  top: pos[0] as number | "auto", left: pos[1] as number | "auto",
-                  bottom: i >= 2 ? -8 : "auto", right: i % 2 === 1 ? -8 : "auto",
-                  width: 16, height: 16,
-                  borderTop: i < 2 ? `2px solid ${dotColor}` : "none",
-                  borderBottom: i >= 2 ? `2px solid ${dotColor}` : "none",
-                  borderLeft: (i === 0 || i === 2) ? `2px solid ${dotColor}` : "none",
-                  borderRight: (i === 1 || i === 3) ? `2px solid ${dotColor}` : "none",
-                  transition: "border-color 0.6s",
-                }} />
-              ))}
+          {/* Status bar */}
+          <div style={{ padding: "14px 22px 6px", display: "flex", justifyContent: "space-between", alignItems: "center", zIndex: 15 }}>
+            <span style={{ fontSize: 12, fontWeight: 600, color: "rgba(255,255,255,0.7)" }}>9:41</span>
+            <div style={{ display: "flex", gap: 5, alignItems: "center" }}>
+              <span style={{ fontSize: 9, color: "rgba(255,255,255,0.5)" }}>5G</span>
+              <div style={{ width: 22, height: 11, borderRadius: 3, border: "1px solid rgba(255,255,255,0.4)", position: "relative", padding: 1.5 }}>
+                <div style={{ width: "75%", height: "100%", borderRadius: 1, background: "#00E676" }} />
+              </div>
             </div>
+          </div>
 
-            {/* Status chip */}
+          {/* App header */}
+          <div style={{ padding: "4px 18px 10px", display: "flex", alignItems: "center", gap: 8 }}>
+            <div style={{ width: 24, height: 24, borderRadius: 7, background: "linear-gradient(135deg,#00F5D4,#7B61FF)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <ScanFace size={13} color="#000" />
+            </div>
+            <span style={{ fontSize: 13, fontWeight: 700, color: "#fff" }}>Wellness Scan</span>
+            <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 4, padding: "3px 8px", borderRadius: 9999, background: "rgba(255,80,80,0.12)" }}>
+              <div style={{ width: 5, height: 5, borderRadius: "50%", background: "#FF5050", animation: "pulse-dot 1.5s ease-in-out infinite" }} />
+              <span style={{ fontSize: 8, fontWeight: 700, color: "#FF7070", letterSpacing: "0.05em" }}>REC</span>
+            </div>
+          </div>
+
+          {/* Camera viewfinder with 3D face scan */}
+          <div style={{ position: "relative", flex: 1, overflow: "hidden", margin: "0 12px", borderRadius: 20, border: "1px solid rgba(255,255,255,0.06)", background: "radial-gradient(ellipse at 50% 42%, #0a1820 0%, #06080f 70%, #04050a 100%)" }}>
+            {/* holographic floor grid */}
+            <div style={{ position: "absolute", inset: 0, backgroundImage: "linear-gradient(rgba(0,245,212,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(0,245,212,0.04) 1px, transparent 1px)", backgroundSize: "26px 26px", maskImage: "radial-gradient(ellipse at 50% 50%, #000 30%, transparent 75%)", WebkitMaskImage: "radial-gradient(ellipse at 50% 50%, #000 30%, transparent 75%)" }} />
+
+            {/* 3D face point-cloud */}
+            <FaceScan3D stage={stage} />
+
+            {/* Face-detection bounding box (frames the head) */}
+            <motion.div
+              initial={{ opacity: 0, scale: 1.1 }}
+              animate={stage >= 1 ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 1.1 }}
+              transition={{ duration: 0.4 }}
+              style={{ position: "absolute", top: "16%", bottom: "16%", left: "20%", right: "20%", pointerEvents: "none" }}
+            >
+              {([["top","left"],["top","right"],["bottom","left"],["bottom","right"]] as const).map(([v,h],i) => (
+                <div key={i} style={{
+                  position: "absolute", [v]: -1, [h]: -1, width: 20, height: 20,
+                  borderTop: v==="top" ? `2px solid ${stage===3?"#00E676":"#00F5D4"}` : "none",
+                  borderBottom: v==="bottom" ? `2px solid ${stage===3?"#00E676":"#00F5D4"}` : "none",
+                  borderLeft: h==="left" ? `2px solid ${stage===3?"#00E676":"#00F5D4"}` : "none",
+                  borderRight: h==="right" ? `2px solid ${stage===3?"#00E676":"#00F5D4"}` : "none",
+                  borderRadius: `${v==="top"&&h==="left"?5:0}px ${v==="top"&&h==="right"?5:0}px ${v==="bottom"&&h==="right"?5:0}px ${v==="bottom"&&h==="left"?5:0}px`,
+                  transition: "border-color 0.5s",
+                }} />
+              ))}
+            </motion.div>
+
+            {/* Detection label chip (top-left over face) */}
+            <motion.div
+              initial={{ opacity: 0, y: -6 }}
+              animate={stage >= 1 ? { opacity: 1, y: 0 } : { opacity: 0, y: -6 }}
+              transition={{ duration: 0.3 }}
+              style={{
+                position: "absolute", top: 12, left: 12,
+                padding: "4px 9px", borderRadius: 8,
+                background: stage === 3 ? "rgba(0,230,118,0.16)" : "rgba(0,245,212,0.14)",
+                border: `1px solid ${stage === 3 ? "rgba(0,230,118,0.5)" : "rgba(0,245,212,0.45)"}`,
+                backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)",
+                display: "flex", alignItems: "center", gap: 5,
+              }}
+            >
+              {stage === 3
+                ? <CheckCircle2 size={11} color="#00E676" />
+                : <div style={{ width: 6, height: 6, borderRadius: "50%", background: "#00F5D4", animation: "pulse-dot 1.2s ease-in-out infinite" }} />}
+              <span style={{ fontSize: 9, fontWeight: 700, color: stage === 3 ? "#00E676" : "#00F5D4", letterSpacing: "0.03em" }}>
+                FACE {stage === 3 ? "VERIFIED" : "DETECTED"}
+              </span>
+            </motion.div>
+
+            {/* Confidence (top-right) */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: conf > 0 ? 1 : 0 }}
+              style={{
+                position: "absolute", top: 12, right: 12,
+                padding: "4px 9px", borderRadius: 8,
+                background: "rgba(0,0,0,0.4)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)",
+                border: "1px solid rgba(255,255,255,0.1)",
+              }}
+            >
+              <span style={{ fontSize: 9, color: "rgba(255,255,255,0.5)" }}>conf </span>
+              <span style={{ fontSize: 9, fontWeight: 700, color: "#00F5D4" }}>{conf.toFixed(1)}%</span>
+            </motion.div>
+
+            {/* Stage status (bottom center) */}
             <div style={{
-              position: "absolute", bottom: 14,
-              left: "50%", transform: "translateX(-50%)",
-              padding: "5px 14px", borderRadius: 9999,
-              background: scanDone ? "rgba(0,230,118,0.15)" : "rgba(0,245,212,0.1)",
-              border: `1px solid ${scanDone ? "rgba(0,230,118,0.4)" : "rgba(0,245,212,0.35)"}`,
-              whiteSpace: "nowrap",
-              transition: "all 0.5s",
+              position: "absolute", bottom: 12, left: "50%", transform: "translateX(-50%)",
+              padding: "6px 14px", borderRadius: 9999,
+              background: "rgba(0,0,0,0.5)", backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)",
+              border: `1px solid ${stage === 3 ? "rgba(0,230,118,0.4)" : "rgba(0,245,212,0.3)"}`,
+              whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 6,
             }}>
-              <span style={{ fontSize: 10, fontWeight: 700, color: scanDone ? "#00E676" : "#00F5D4", letterSpacing: "0.05em" }}>
-                {STAGES[stage]}
+              {stage < 3 && <div style={{ width: 5, height: 5, borderRadius: "50%", background: "#00F5D4", animation: "pulse-dot 1s ease-in-out infinite" }} />}
+              <span style={{ fontSize: 10, fontWeight: 600, color: stage === 3 ? "#00E676" : "#fff", letterSpacing: "0.02em" }}>
+                {STAGE_LABEL[stage]}
               </span>
             </div>
           </div>
 
-          {/* Results panel */}
+          {/* Results panel slides up */}
           <motion.div
             animate={{ height: showResult ? "auto" : 0, opacity: showResult ? 1 : 0 }}
             transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
             style={{ overflow: "hidden", flexShrink: 0 }}
           >
-            <div style={{
-              padding: "14px 16px 18px",
-              background: "rgba(255,255,255,0.03)",
-              borderTop: "1px solid rgba(255,255,255,0.07)",
-            }}>
-              {/* Score header */}
-              <div style={{
-                display: "flex", justifyContent: "space-between", alignItems: "center",
-                marginBottom: 12,
-              }}>
-                <span style={{ fontSize: 10, color: "rgba(255,255,255,0.4)", fontWeight: 500, letterSpacing: "0.1em", textTransform: "uppercase" }}>
-                  Wellness Report
-                </span>
-                <div style={{
-                  fontSize: 18, fontWeight: 900,
-                  background: "linear-gradient(135deg,#00F5D4,#00BBFF)",
-                  WebkitBackgroundClip: "text",
-                  WebkitTextFillColor: "transparent",
-                  backgroundClip: "text",
-                }}>
-                  93%
-                </div>
+            <div style={{ padding: "12px 14px 16px" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+                <span style={{ fontSize: 9, color: "rgba(255,255,255,0.4)", fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase" }}>Wellness Report</span>
+                <div style={{ fontSize: 17, fontWeight: 900, background: "linear-gradient(135deg,#00F5D4,#00BBFF)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>93%</div>
               </div>
-
-              {/* Metric bars */}
               {METRICS.map((m, i) => {
-                const display = m.invert ? 100 - barVals[i] : barVals[i];
+                const d = m.invert ? 100 - bars[i] : bars[i];
                 return (
-                  <div key={m.label} style={{ marginBottom: i < METRICS.length - 1 ? 8 : 0 }}>
+                  <div key={m.label} style={{ marginBottom: i < METRICS.length - 1 ? 7 : 0 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 3 }}>
                       <span style={{ fontSize: 9, color: "rgba(255,255,255,0.5)", fontWeight: 500 }}>{m.label}</span>
-                      <span style={{ fontSize: 9, fontWeight: 700, color: m.color }}>{display}%</span>
+                      <span style={{ fontSize: 9, fontWeight: 700, color: m.color }}>{d}%</span>
                     </div>
                     <div style={{ height: 3, borderRadius: 9999, background: "rgba(255,255,255,0.07)", overflow: "hidden" }}>
-                      <motion.div
-                        style={{ height: "100%", background: m.color, borderRadius: 9999 }}
-                        initial={{ width: 0 }}
-                        animate={{ width: `${display}%` }}
-                        transition={{ duration: 0.9, delay: i * 0.1, ease: [0.4, 0, 0.2, 1] }}
-                      />
+                      <motion.div style={{ height: "100%", background: m.color, borderRadius: 9999 }}
+                        initial={{ width: 0 }} animate={{ width: `${d}%` }} transition={{ duration: 0.9, delay: i * 0.1, ease: [0.4,0,0.2,1] }} />
                     </div>
                   </div>
                 );
@@ -274,58 +214,33 @@ export default function PhoneMockup() {
           </motion.div>
         </div>
 
-        {/* Side button */}
-        <div style={{
-          position: "absolute", right: -3, top: 120,
-          width: 4, height: 60, borderRadius: "0 3px 3px 0",
-          background: "linear-gradient(180deg, #2a2a2a, #1a1a1a)",
-        }} />
-        <div style={{
-          position: "absolute", left: -3, top: 100,
-          width: 4, height: 36, borderRadius: "3px 0 0 3px",
-          background: "linear-gradient(180deg, #2a2a2a, #1a1a1a)",
-        }} />
-        <div style={{
-          position: "absolute", left: -3, top: 148,
-          width: 4, height: 36, borderRadius: "3px 0 0 3px",
-          background: "linear-gradient(180deg, #2a2a2a, #1a1a1a)",
-        }} />
+        {/* Side buttons */}
+        <div style={{ position: "absolute", right: -3, top: 130, width: 4, height: 62, borderRadius: "0 3px 3px 0", background: "linear-gradient(180deg,#2a2a2e,#18181b)" }} />
+        <div style={{ position: "absolute", left: -3, top: 104, width: 4, height: 32, borderRadius: "3px 0 0 3px", background: "linear-gradient(180deg,#2a2a2e,#18181b)" }} />
+        <div style={{ position: "absolute", left: -3, top: 146, width: 4, height: 50, borderRadius: "3px 0 0 3px", background: "linear-gradient(180deg,#2a2a2e,#18181b)" }} />
       </motion.div>
 
-      {/* Floating badges */}
-      <motion.div
-        animate={{ y: [0, -6, 0] }}
-        transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}
-        style={{
-          position: "absolute", top: 40, right: -20,
-          padding: "8px 14px", borderRadius: 12,
-          background: "rgba(0,245,212,0.1)",
-          border: "1px solid rgba(0,245,212,0.25)",
-          backdropFilter: "blur(12px)",
-          WebkitBackdropFilter: "blur(12px)",
-          whiteSpace: "nowrap",
-        }}
-      >
-        <div style={{ fontSize: 10, fontWeight: 700, color: "#00F5D4" }}>⚡ Live Analysis</div>
-        <div style={{ fontSize: 9, color: "rgba(255,255,255,0.4)", marginTop: 1 }}>468 landmarks</div>
-      </motion.div>
-
-      <motion.div
-        animate={{ y: [0, 8, 0] }}
-        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-        style={{
-          position: "absolute", bottom: 80, left: -24,
-          padding: "8px 14px", borderRadius: 12,
-          background: "rgba(123,97,255,0.1)",
-          border: "1px solid rgba(123,97,255,0.25)",
-          backdropFilter: "blur(12px)",
-          WebkitBackdropFilter: "blur(12px)",
-          whiteSpace: "nowrap",
-        }}
-      >
-        <div style={{ fontSize: 10, fontWeight: 700, color: "#7B61FF" }}>🔒 Private</div>
-        <div style={{ fontSize: 9, color: "rgba(255,255,255,0.4)", marginTop: 1 }}>Zero data stored</div>
-      </motion.div>
+      {/* Floating badges (hidden on very small) */}
+      {!isMobile && (
+        <>
+          <motion.div
+            animate={{ y: [0, -7, 0] }}
+            transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}
+            style={{ position: "absolute", top: 56, right: -28, padding: "9px 14px", borderRadius: 13, background: "rgba(0,245,212,0.1)", border: "1px solid rgba(0,245,212,0.25)", backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)", whiteSpace: "nowrap" }}
+          >
+            <div style={{ fontSize: 11, fontWeight: 700, color: "#00F5D4" }}>⚡ Real-time AI</div>
+            <div style={{ fontSize: 9, color: "rgba(255,255,255,0.4)", marginTop: 1 }}>468 landmarks</div>
+          </motion.div>
+          <motion.div
+            animate={{ y: [0, 8, 0] }}
+            transition={{ duration: 4, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+            style={{ position: "absolute", bottom: 96, left: -30, padding: "9px 14px", borderRadius: 13, background: "rgba(123,97,255,0.1)", border: "1px solid rgba(123,97,255,0.25)", backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)", whiteSpace: "nowrap" }}
+          >
+            <div style={{ fontSize: 11, fontWeight: 700, color: "#7B61FF" }}>🔒 100% Private</div>
+            <div style={{ fontSize: 9, color: "rgba(255,255,255,0.4)", marginTop: 1 }}>Zero data stored</div>
+          </motion.div>
+        </>
+      )}
     </div>
   );
 }

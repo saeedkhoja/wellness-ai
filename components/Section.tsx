@@ -1,28 +1,15 @@
+"use client";
 import { ReactNode } from "react";
+import { useIsMobile } from "./useMediaQuery";
 
-interface Props {
-  id?: string;
-  children: ReactNode;
-  noPadding?: boolean;
-  style?: React.CSSProperties;
-}
-
-/** Consistent section wrapper — centered, max-width 1200px, 48px side padding */
-export function Section({ id, children, noPadding, style }: Props) {
-  return (
-    <section id={id} style={{ position: "relative", overflow: "hidden", ...style }}>
-      {children}
-    </section>
-  );
-}
-
-/** Inner container: max 1200px centered */
+/** Inner container: max 1200px centered, responsive side padding */
 export function Container({ children, style }: { children: ReactNode; style?: React.CSSProperties }) {
+  const isMobile = useIsMobile();
   return (
     <div style={{
       maxWidth: 1200,
       margin: "0 auto",
-      padding: "0 48px",
+      padding: isMobile ? "0 20px" : "0 48px",
       position: "relative",
       zIndex: 2,
       width: "100%",
@@ -53,15 +40,16 @@ export function SectionHeader({
   subtitle?: string;
   maxWidth?: number;
 }) {
+  const isMobile = useIsMobile();
   return (
-    <div style={{ textAlign: "center", marginBottom: 72 }}>
+    <div style={{ textAlign: "center", marginBottom: isMobile ? 48 : 72 }}>
       <p style={{
         fontSize: 11, fontWeight: 600, letterSpacing: "0.18em",
         textTransform: "uppercase", color: "rgba(255,255,255,0.28)",
         marginBottom: 16,
       }}>{eyebrow}</p>
       <h2 style={{
-        fontSize: "clamp(30px, 4.5vw, 50px)",
+        fontSize: "clamp(28px, 4.5vw, 50px)",
         fontWeight: 800, letterSpacing: "-0.022em",
         color: "#fff", marginBottom: subtitle ? 18 : 0,
         lineHeight: 1.1,
@@ -76,8 +64,9 @@ export function SectionHeader({
       </h2>
       {subtitle && (
         <p style={{
-          fontSize: 17, color: "rgba(255,255,255,0.45)",
+          fontSize: isMobile ? 15 : 17, color: "rgba(255,255,255,0.45)",
           maxWidth, margin: "0 auto", lineHeight: 1.65,
+          paddingInline: isMobile ? 8 : 0,
         }}>{subtitle}</p>
       )}
     </div>
