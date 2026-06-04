@@ -32,7 +32,7 @@ export default function InteractiveDemo() {
       <Divider />
       <Container>
         <motion.div initial={{ opacity:0,y:20 }} animate={inView?{opacity:1,y:0}:{}} transition={{ duration:0.6 }}>
-          <SectionHeader eyebrow="Try It Now" title="Interactive" titleGradient="Demo" subtitle="Drag the slider to simulate different wellness states and see metrics update in real time." />
+          <SectionHeader eyebrow="See It In Action" title="Drag to see how" titleGradient="scores change" subtitle="Move the slider and watch every metric update in real time — no upload needed." />
         </motion.div>
 
         <div style={{ display:"flex", gap:24, flexWrap:"wrap", alignItems:"flex-start" }}>

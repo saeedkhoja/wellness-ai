@@ -65,10 +65,10 @@ export default function UploadSection() {
       <Container>
         <motion.div initial={{ opacity:0,y:20 }} whileInView={{ opacity:1,y:0 }} viewport={{ once:true,margin:"-60px" }} transition={{ duration:0.6 }}>
           <SectionHeader
-            eyebrow="Instant Analysis"
-            title="Analyze Your Wellness"
-            titleGradient="Now"
-            subtitle="Upload a clear selfie and get your personalized wellness report in seconds. Completely private — no account needed."
+            eyebrow="Your Turn"
+            title="Ready? Scan your"
+            titleGradient="face now"
+            subtitle="One selfie is all it takes. Private, free, and done in seconds."
           />
         </motion.div>
 

@@ -30,7 +30,7 @@ export default function Testimonials() {
       <Divider />
       <Container>
         <motion.div initial={{ opacity:0,y:20 }} animate={inView?{opacity:1,y:0}:{}} transition={{ duration:0.6 }}>
-          <SectionHeader eyebrow="Real People, Real Results" title="What people are" titleGradient="saying" />
+          <SectionHeader eyebrow="Loved Worldwide" title="Trusted by people" titleGradient="just like you" />
         </motion.div>
 
         <motion.div initial={{ opacity:0,y:22 }} animate={inView?{opacity:1,y:0}:{}} transition={{ duration:0.6, delay:0.1 }} style={{ marginBottom:20 }}>

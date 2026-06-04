@@ -25,8 +25,8 @@ export default function FinalCTA() {
             Discover Your Wellness<br />
             <span style={{ background:"linear-gradient(135deg,#00F5D4,#00BBFF,#7B61FF)",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent",backgroundClip:"text" }}>Score Today.</span>
           </h2>
-          <p style={{ fontSize:"clamp(15px,2vw,19px)",color:"rgba(255,255,255,0.44)",maxWidth:460,margin:"0 auto 44px",lineHeight:1.65 }}>
-            One selfie. Five seconds. Instant insights into your sleep, stress, energy, and skin condition.
+          <p style={{ fontSize:"clamp(15px,2vw,19px)",color:"rgba(255,255,255,0.44)",maxWidth:440,margin:"0 auto 44px",lineHeight:1.65 }}>
+            One selfie. Five seconds. Your full wellness picture.
           </p>
           <button onClick={openUpload} style={{
             display:"inline-flex",alignItems:"center",gap:12,

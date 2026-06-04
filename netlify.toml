@@ -1,0 +1,22 @@
+# Netlify configuration — committed to git, so env vars are picked up AUTOMATICALLY
+# on every deploy. No need to add anything in the Netlify dashboard.
+#
+# NOTE: only put NON-SECRET values here (this file is in your public-ish repo).
+# All NEXT_PUBLIC_* vars are exposed in the browser anyway, and FACE_API_URL is
+# just a public endpoint. If you ever add a real secret (API token), set THAT one
+# in the Netlify dashboard instead, not here.
+
+[build]
+  command = "npm run build"
+
+[build.environment]
+  NODE_VERSION = "20"
+  NEXT_PUBLIC_SITE_URL = "https://welllnessai.info"
+  NEXT_PUBLIC_GA_ID = "G-B0GFRNYSNE"
+  NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION = "ZBuU3JqBVjT2uAWhqJVbPsWM_X7IdFmdMPtqhTya52c"
+  FACE_API_URL = "https://staging.calora.uz/api/face/analyze"
+
+# Official Next.js runtime for Netlify (App Router, API routes, OG images, ISR).
+# Netlify auto-installs this, but pinning it makes builds deterministic.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
