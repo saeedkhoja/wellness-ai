@@ -5,25 +5,112 @@ import PhoneMockup from "./PhoneMockup";
 import { useIsMobile } from "./useMediaQuery";
 import { openUpload } from "./useFaceAnalyze";
 
-const item = { hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0 } };
-const container = { hidden: {}, show: { transition: { staggerChildren: 0.10, delayChildren: 0.1 } } };
-
 export default function HeroSection() {
   const isMobile = useIsMobile();
 
+  /* ── Shared content blocks ── */
+
+  const Badge = (
+    <div style={{ display: "flex", justifyContent: isMobile ? "center" : "flex-start", marginBottom: 24 }}>
+      <div style={{
+        display: "inline-flex", alignItems: "center", gap: 8,
+        padding: "7px 16px", borderRadius: 9999,
+        background: "rgba(0,245,212,0.08)", border: "1px solid rgba(0,245,212,0.2)",
+      }}>
+        <div style={{ width: 7, height: 7, borderRadius: "50%", background: "#00F5D4", boxShadow: "0 0 10px rgba(0,245,212,0.9)", animation: "pulse-dot 2s ease-in-out infinite" }} />
+        <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", color: "rgba(255,255,255,0.65)" }}>
+          AI-Powered Wellness Analysis
+        </span>
+      </div>
+    </div>
+  );
+
+  const Headline = (
+    <h1 style={{
+      fontSize: "clamp(34px, 6vw, 68px)", fontWeight: 900, lineHeight: 1.05,
+      letterSpacing: "-0.025em", marginBottom: 20, color: "#fff",
+    }}>
+      See What Your<br />
+      Face Says About<br />
+      <span style={{ background: "linear-gradient(135deg,#00F5D4,#00BBFF,#7B61FF)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>
+        Your Wellbeing.
+      </span>
+    </h1>
+  );
+
+  const Sub = (
+    <p style={{
+      fontSize: isMobile ? 16 : 18, color: "rgba(255,255,255,0.52)", lineHeight: 1.7,
+      maxWidth: 440, marginInline: isMobile ? "auto" : 0, marginBottom: isMobile ? 0 : 36,
+    }}>
+      Upload a selfie and receive AI-powered wellness insights in seconds.
+      Sleep, energy, stress, skin — all in one scan.
+    </p>
+  );
+
+  const Ctas = (
+    <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: isMobile ? 28 : 40, justifyContent: isMobile ? "center" : "flex-start" }}>
+      <button onClick={openUpload} style={{
+        display: "inline-flex", alignItems: "center", gap: 10,
+        padding: "15px 30px", borderRadius: 9999, border: "none", cursor: "pointer",
+        background: "linear-gradient(135deg,#00F5D4,#00BBFF,#7B61FF)",
+        backgroundSize: "200% 200%", animation: "gradient-shift 5s ease infinite",
+        color: "#000", fontSize: 16, fontWeight: 700,
+        boxShadow: "0 0 36px rgba(0,245,212,0.28)", transition: "transform 0.2s, box-shadow 0.2s",
+      }}
+        onMouseEnter={e => { const el = e.currentTarget as HTMLElement; el.style.transform = "scale(1.04) translateY(-2px)"; el.style.boxShadow = "0 0 56px rgba(0,245,212,0.5)"; }}
+        onMouseLeave={e => { const el = e.currentTarget as HTMLElement; el.style.transform = "scale(1) translateY(0)"; el.style.boxShadow = "0 0 36px rgba(0,245,212,0.28)"; }}
+      >
+        Analyze My Face <ArrowRight size={18} strokeWidth={2.5} />
+      </button>
+      <a href="#how-it-works" style={{
+        display: "inline-flex", alignItems: "center", gap: 10,
+        padding: "15px 26px", borderRadius: 9999,
+        background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.12)",
+        color: "rgba(255,255,255,0.8)", fontSize: 16, fontWeight: 500, textDecoration: "none",
+        transition: "border-color 0.2s, background 0.2s",
+      }}
+        onMouseEnter={e => { const el = e.currentTarget as HTMLElement; el.style.borderColor = "rgba(255,255,255,0.24)"; el.style.background = "rgba(255,255,255,0.08)"; }}
+        onMouseLeave={e => { const el = e.currentTarget as HTMLElement; el.style.borderColor = "rgba(255,255,255,0.12)"; el.style.background = "rgba(255,255,255,0.05)"; }}
+      >
+        <div style={{ width: 30, height: 30, borderRadius: "50%", background: "rgba(0,187,255,0.15)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+          <Play size={12} color="#00BBFF" style={{ marginLeft: 2 }} />
+        </div>
+        See How It Works
+      </a>
+    </div>
+  );
+
+  const Social = (
+    <div style={{ display: "flex", alignItems: "center", gap: 14, justifyContent: isMobile ? "center" : "flex-start" }}>
+      <div style={{ display: "flex" }}>
+        {[["A","#00F5D4","#00BBFF"],["J","#00BBFF","#7B61FF"],["S","#7B61FF","#00F5D4"],["M","#00E676","#00BBFF"],["R","#FFC857","#00E676"]].map(([init, c1, c2], i) => (
+          <div key={i} style={{ width: 32, height: 32, borderRadius: "50%", background: `linear-gradient(135deg, ${c1}, ${c2})`, border: "2px solid #050505", marginLeft: i === 0 ? 0 : -8, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 800, color: "#000", zIndex: 5 - i }}>{init}</div>
+        ))}
+      </div>
+      <div style={{ textAlign: "left" }}>
+        <div style={{ fontSize: 14, fontWeight: 600, color: "#fff" }}>1.2M+ scans completed</div>
+        <div style={{ fontSize: 12, color: "rgba(255,255,255,0.35)" }}>Join millions discovering their wellness</div>
+      </div>
+    </div>
+  );
+
+  const Phone = (
+    <div style={{ display: "flex", justifyContent: "center", position: "relative", width: "100%" }}>
+      <PhoneMockup />
+    </div>
+  );
+
   return (
     <section style={{
-      position: "relative",
-      minHeight: "100vh",
-      display: "flex",
-      alignItems: "center",
-      paddingTop: isMobile ? 96 : 80,
+      position: "relative", minHeight: isMobile ? "auto" : "100vh",
+      display: "flex", alignItems: "center",
+      paddingTop: isMobile ? 92 : 80, paddingBottom: isMobile ? 40 : 0,
       overflow: "hidden",
     }}>
       {/* Center glow */}
       <div style={{
-        position: "absolute", top: "35%", left: "55%",
-        transform: "translate(-50%,-50%)",
+        position: "absolute", top: "35%", left: "55%", transform: "translate(-50%,-50%)",
         width: 600, height: 500,
         background: "radial-gradient(ellipse, rgba(0,187,255,0.06) 0%, rgba(123,97,255,0.04) 50%, transparent 70%)",
         filter: "blur(40px)", pointerEvents: "none",
@@ -31,125 +118,62 @@ export default function HeroSection() {
 
       <div style={{
         width: "100%", maxWidth: 1200, margin: "0 auto",
-        padding: isMobile ? "48px 20px 64px" : "80px 48px",
+        padding: isMobile ? "32px 20px 64px" : "80px 48px",
         position: "relative", zIndex: 2,
       }}>
-        <div style={{
-          display: "flex",
-          alignItems: "center",
-          gap: isMobile ? 40 : 64,
-          flexWrap: "wrap",
-          flexDirection: isMobile ? "column" : "row",
-        }}>
-          {/* ── Text column ── */}
-          <motion.div
-            variants={container} initial="hidden" animate="show"
-            style={{
-              flex: "1 1 420px", minWidth: isMobile ? "auto" : 300,
-              width: isMobile ? "100%" : undefined,
-              textAlign: isMobile ? "center" : "left",
-              order: isMobile ? 2 : 1,
-            }}
-          >
-            {/* Badge */}
-            <motion.div variants={item} style={{ marginBottom: 24, display: "flex", justifyContent: isMobile ? "center" : "flex-start" }}>
-              <div style={{
-                display: "inline-flex", alignItems: "center", gap: 8,
-                padding: "7px 16px", borderRadius: 9999,
-                background: "rgba(0,245,212,0.08)",
-                border: "1px solid rgba(0,245,212,0.2)",
-              }}>
-                <div style={{ width: 7, height: 7, borderRadius: "50%", background: "#00F5D4", boxShadow: "0 0 10px rgba(0,245,212,0.9)", animation: "pulse-dot 2s ease-in-out infinite" }} />
-                <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", color: "rgba(255,255,255,0.65)" }}>
-                  AI-Powered Wellness Analysis
-                </span>
-              </div>
+        {isMobile ? (
+          /* ── MOBILE: Text → Phone → CTA ── */
+          <div key="hero-mobile" style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center" }}>
+            {/* 1. Text */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}
+              style={{ width: "100%" }}
+            >
+              {Badge}
+              {Headline}
+              {Sub}
             </motion.div>
 
-            {/* Headline */}
-            <motion.h1 variants={item} style={{
-              fontSize: "clamp(34px, 6vw, 68px)",
-              fontWeight: 900, lineHeight: 1.05,
-              letterSpacing: "-0.025em", marginBottom: 20, color: "#fff",
-            }}>
-              See What Your<br />
-              Face Says About<br />
-              <span style={{ background: "linear-gradient(135deg,#00F5D4,#00BBFF,#7B61FF)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>
-                Your Wellbeing.
-              </span>
-            </motion.h1>
-
-            {/* Sub */}
-            <motion.p variants={item} style={{
-              fontSize: isMobile ? 16 : 18,
-              color: "rgba(255,255,255,0.52)", lineHeight: 1.7,
-              maxWidth: 440, marginInline: isMobile ? "auto" : 0, marginBottom: 36,
-            }}>
-              Upload a selfie and receive AI-powered wellness insights in seconds.
-              Sleep, energy, stress, skin — all in one scan.
-            </motion.p>
-
-            {/* CTAs */}
-            <motion.div variants={item} style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 40, justifyContent: isMobile ? "center" : "flex-start" }}>
-              <button onClick={openUpload} style={{
-                display: "inline-flex", alignItems: "center", gap: 10,
-                padding: "15px 30px", borderRadius: 9999, border: "none", cursor: "pointer",
-                background: "linear-gradient(135deg,#00F5D4,#00BBFF,#7B61FF)",
-                backgroundSize: "200% 200%", animation: "gradient-shift 5s ease infinite",
-                color: "#000", fontSize: 16, fontWeight: 700,
-                boxShadow: "0 0 36px rgba(0,245,212,0.28)", transition: "transform 0.2s, box-shadow 0.2s",
-              }}
-                onMouseEnter={e => { const el = e.currentTarget as HTMLElement; el.style.transform = "scale(1.04) translateY(-2px)"; el.style.boxShadow = "0 0 56px rgba(0,245,212,0.5)"; }}
-                onMouseLeave={e => { const el = e.currentTarget as HTMLElement; el.style.transform = "scale(1) translateY(0)"; el.style.boxShadow = "0 0 36px rgba(0,245,212,0.28)"; }}
-              >
-                Analyze My Face <ArrowRight size={18} strokeWidth={2.5} />
-              </button>
-              <a href="#how-it-works" style={{
-                display: "inline-flex", alignItems: "center", gap: 10,
-                padding: "15px 26px", borderRadius: 9999,
-                background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.12)",
-                color: "rgba(255,255,255,0.8)", fontSize: 16, fontWeight: 500, textDecoration: "none",
-                transition: "border-color 0.2s, background 0.2s",
-              }}
-                onMouseEnter={e => { const el = e.currentTarget as HTMLElement; el.style.borderColor = "rgba(255,255,255,0.24)"; el.style.background = "rgba(255,255,255,0.08)"; }}
-                onMouseLeave={e => { const el = e.currentTarget as HTMLElement; el.style.borderColor = "rgba(255,255,255,0.12)"; el.style.background = "rgba(255,255,255,0.05)"; }}
-              >
-                <div style={{ width: 30, height: 30, borderRadius: "50%", background: "rgba(0,187,255,0.15)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                  <Play size={12} color="#00BBFF" style={{ marginLeft: 2 }} />
-                </div>
-                See How It Works
-              </a>
+            {/* 2. Phone */}
+            <motion.div
+              initial={{ opacity: 0, y: 30, scale: 0.96, x: 0 }} animate={{ opacity: 1, y: 0, scale: 1, x: 0 }}
+              transition={{ duration: 0.7, delay: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
+              style={{ margin: "36px 0 36px", width: "100%" }}
+            >
+              {Phone}
             </motion.div>
 
-            {/* Social proof */}
-            <motion.div variants={item} style={{ display: "flex", alignItems: "center", gap: 14, justifyContent: isMobile ? "center" : "flex-start" }}>
-              <div style={{ display: "flex" }}>
-                {[["A","#00F5D4","#00BBFF"],["J","#00BBFF","#7B61FF"],["S","#7B61FF","#00F5D4"],["M","#00E676","#00BBFF"],["R","#FFC857","#00E676"]].map(([init, c1, c2], i) => (
-                  <div key={i} style={{ width: 32, height: 32, borderRadius: "50%", background: `linear-gradient(135deg, ${c1}, ${c2})`, border: "2px solid #050505", marginLeft: i === 0 ? 0 : -8, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 800, color: "#000", zIndex: 5 - i }}>{init}</div>
-                ))}
-              </div>
-              <div style={{ textAlign: "left" }}>
-                <div style={{ fontSize: 14, fontWeight: 600, color: "#fff" }}>1.2M+ scans completed</div>
-                <div style={{ fontSize: 12, color: "rgba(255,255,255,0.35)" }}>Join millions discovering their wellness</div>
-              </div>
+            {/* 3. CTA */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.35 }}
+              style={{ width: "100%" }}
+            >
+              {Ctas}
+              {Social}
             </motion.div>
-          </motion.div>
-
-          {/* ── Phone column ── */}
-          <motion.div
-            style={{
-              flex: isMobile ? "0 0 auto" : "1 1 320px",
-              display: "flex", justifyContent: "center", position: "relative",
-              minWidth: isMobile ? "auto" : 300,
-              order: isMobile ? 1 : 2,
-            }}
-            initial={{ opacity: 0, x: isMobile ? 0 : 50, y: isMobile ? 30 : 0 }}
-            animate={{ opacity: 1, x: 0, y: 0 }}
-            transition={{ duration: 0.85, delay: 0.3, ease: [0.25, 0.46, 0.45, 0.94] }}
-          >
-            <PhoneMockup />
-          </motion.div>
-        </div>
+          </div>
+        ) : (
+          /* ── DESKTOP: two columns (text+CTA left, phone right) ── */
+          <div key="hero-desktop" style={{ display: "flex", alignItems: "center", gap: 64 }}>
+            <motion.div
+              initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.7 }}
+              style={{ flex: "1 1 420px", minWidth: 300 }}
+            >
+              {Badge}
+              {Headline}
+              {Sub}
+              {Ctas}
+              {Social}
+            </motion.div>
+            <motion.div
+              initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.85, delay: 0.3, ease: [0.25, 0.46, 0.45, 0.94] }}
+              style={{ flex: "1 1 320px", display: "flex", justifyContent: "center", minWidth: 300 }}
+            >
+              {Phone}
+            </motion.div>
+          </div>
+        )}
       </div>
 
       {/* Scroll indicator (desktop only) */}
