@@ -12,23 +12,22 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "No file provided" }, { status: 400 });
     }
 
-    const token = process.env.FACE_API_TOKEN;
     const apiUrl = process.env.FACE_API_URL ?? "https://staging.calora.uz/api/face/analyze";
-
-    if (!token) {
-      return NextResponse.json({ error: "API token not configured" }, { status: 500 });
-    }
+    const token = process.env.FACE_API_TOKEN; // optional
 
     const outForm = new FormData();
-    outForm.append("File", file, file.name);
+    outForm.append("File", file, file.name || "selfie.jpg");
+
+    const headers: Record<string, string> = {
+      accept: "text/plain",
+      "Accept-Language": "UZ",
+    };
+    // Send auth only if a token is configured (the staging API also works without it)
+    if (token) headers.Authorization = `Bearer ${token}`;
 
     const upstream = await fetch(apiUrl, {
       method: "POST",
-      headers: {
-        accept: "text/plain",
-        "Accept-Language": "UZ",
-        Authorization: `Bearer ${token}`,
-      },
+      headers,
       body: outForm,
     });
 

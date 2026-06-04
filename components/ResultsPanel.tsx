@@ -21,14 +21,18 @@ function normalize(data: ApiResult): Scores {
     return isNaN(num) ? 0 : Math.max(0, Math.min(100, Math.round(num)));
   };
 
-  // Try multiple key naming patterns the API might use
+  // The Calora API nests its scores inside `content`.
+  // Shape: { content: { healthPercent, rashes, darkEyes, energy, stress, sleep } }
+  const c = (data.content ?? data) as ApiResult;
+
   return {
-    overall:  n(data.overallWellnessScore ?? data.overallScore ?? data.overall ?? data.wellness ?? 0),
-    sleep:    n(data.sleepScore     ?? data.sleep    ?? data.sleepQuality    ?? 0),
-    energy:   n(data.energyScore    ?? data.energy   ?? data.energyLevel     ?? 0),
-    stress:   n(data.stressScore    ?? data.stress   ?? data.stressLevel     ?? 0),
-    skin:     n(data.skinScore      ?? data.skin     ?? data.skinCondition   ?? 0),
-    darkEyes: n(data.darkEyeScore   ?? data.darkEyes ?? data.darkCircleScore ?? data.darkCircles ?? 0),
+    overall:  n(c.healthPercent ?? c.overallWellnessScore ?? c.overall ?? 0),
+    sleep:    n(c.sleep         ?? c.sleepScore           ?? c.sleepQuality  ?? 0),
+    energy:   n(c.energy        ?? c.energyScore          ?? c.energyLevel   ?? 0),
+    stress:   n(c.stress        ?? c.stressScore          ?? c.stressLevel   ?? 0),
+    // "rashes" is the skin / complexion metric returned by the API
+    skin:     n(c.rashes        ?? c.skin                 ?? c.skinScore     ?? 0),
+    darkEyes: n(c.darkEyes      ?? c.darkEyeScore         ?? c.darkCircles   ?? 0),
   };
 }
 
